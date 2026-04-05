@@ -1,0 +1,129 @@
+season,home_team,away_team,home_goals,away_goals
+2025-26,Araz,Gabala,2,1
+2025-26,Araz,Imishli,2,0
+2025-26,Araz,Kapaz,2,0
+2025-26,Araz,Karvan,2,1
+2025-26,Araz,Neftchi,0,4
+2025-26,Araz,Qarabag,0,5
+2025-26,Araz,Sabah,2,2
+2025-26,Araz,Sumgayit,1,0
+2025-26,Araz,Turan Tovuz,1,1
+2025-26,Araz,Zira,0,1
+2025-26,Gabala,Araz,2,1
+2025-26,Gabala,Imishli,3,2
+2025-26,Gabala,Kapaz,3,0
+2025-26,Gabala,Karvan,1,1
+2025-26,Gabala,Neftchi,0,2
+2025-26,Gabala,Qarabag,1,2
+2025-26,Gabala,Sabah,0,1
+2025-26,Gabala,Shamakhi,0,1
+2025-26,Gabala,Sumgayit,0,2
+2025-26,Gabala,Turan Tovuz,0,3
+2025-26,Gabala,Zira,1,2
+2025-26,Imishli,Araz,2,2
+2025-26,Imishli,Gabala,2,2
+2025-26,Imishli,Kapaz,0,0
+2025-26,Imishli,Karvan,1,1
+2025-26,Imishli,Neftchi,0,0
+2025-26,Imishli,Qarabag,0,1
+2025-26,Imishli,Sabah,0,3
+2025-26,Imishli,Shamakhi,0,0
+2025-26,Imishli,Sumgayit,1,0
+2025-26,Imishli,Turan Tovuz,0,1
+2025-26,Imishli,Zira,1,1
+2025-26,Kapaz,Araz,0,2
+2025-26,Kapaz,Gabala,1,0
+2025-26,Kapaz,Imishli,0,3
+2025-26,Kapaz,Karvan,2,3
+2025-26,Kapaz,Neftchi,1,3
+2025-26,Kapaz,Qarabag,1,0
+2025-26,Kapaz,Sabah,1,3
+2025-26,Kapaz,Shamakhi,0,2
+2025-26,Kapaz,Sumgayit,3,0
+2025-26,Kapaz,Turan Tovuz,0,2
+2025-26,Kapaz,Zira,0,2
+2025-26,Karvan,Araz,0,2
+2025-26,Karvan,Gabala,1,1
+2025-26,Karvan,Imishli,0,3
+2025-26,Karvan,Kapaz,1,2
+2025-26,Karvan,Neftchi,1,2
+2025-26,Karvan,Qarabag,0,2
+2025-26,Karvan,Sabah,0,2
+2025-26,Karvan,Shamakhi,0,3
+2025-26,Karvan,Sumgayit,0,2
+2025-26,Karvan,Turan Tovuz,1,2
+2025-26,Karvan,Zira,2,3
+2025-26,Neftchi,Araz,2,2
+2025-26,Neftchi,Imishli,2,3
+2025-26,Neftchi,Kapaz,5,1
+2025-26,Neftchi,Karvan,0,0
+2025-26,Neftchi,Sabah,0,0
+2025-26,Neftchi,Shamakhi,1,1
+2025-26,Neftchi,Sumgayit,2,2
+2025-26,Neftchi,Turan Tovuz,0,1
+2025-26,Neftchi,Zira,0,0
+2025-26,Qarabag,Araz,5,1
+2025-26,Qarabag,Gabala,2,0
+2025-26,Qarabag,Imishli,2,0
+2025-26,Qarabag,Kapaz,1,0
+2025-26,Qarabag,Karvan,2,0
+2025-26,Qarabag,Neftchi,2,0
+2025-26,Qarabag,Sabah,3,3
+2025-26,Qarabag,Shamakhi,0,0
+2025-26,Qarabag,Sumgayit,0,1
+2025-26,Qarabag,Zira,1,1
+2025-26,Sabah,Araz,4,1
+2025-26,Sabah,Gabala,1,0
+2025-26,Sabah,Imishli,0,1
+2025-26,Sabah,Kapaz,1,0
+2025-26,Sabah,Karvan,4,1
+2025-26,Sabah,Neftchi,2,0
+2025-26,Sabah,Qarabag,2,1
+2025-26,Sabah,Shamakhi,0,0
+2025-26,Sabah,Sumgayit,1,1
+2025-26,Sabah,Turan Tovuz,2,0
+2025-26,Sabah,Zira,3,0
+2025-26,Shamakhi,Araz,1,1
+2025-26,Shamakhi,Gabala,0,4
+2025-26,Shamakhi,Imishli,1,0
+2025-26,Shamakhi,Kapaz,1,4
+2025-26,Shamakhi,Karvan,3,0
+2025-26,Shamakhi,Neftchi,2,2
+2025-26,Shamakhi,Qarabag,1,2
+2025-26,Shamakhi,Sabah,1,2
+2025-26,Shamakhi,Sumgayit,1,2
+2025-26,Shamakhi,Turan Tovuz,0,0
+2025-26,Shamakhi,Zira,2,1
+2025-26,Sumgayit,Araz,3,2
+2025-26,Sumgayit,Gabala,0,0
+2025-26,Sumgayit,Imishli,1,0
+2025-26,Sumgayit,Kapaz,3,0
+2025-26,Sumgayit,Karvan,4,1
+2025-26,Sumgayit,Neftchi,0,2
+2025-26,Sumgayit,Qarabag,2,4
+2025-26,Sumgayit,Sabah,1,3
+2025-26,Sumgayit,Shamakhi,1,1
+2025-26,Sumgayit,Turan Tovuz,0,3
+2025-26,Sumgayit,Zira,2,3
+2025-26,Turan Tovuz,Araz,1,2
+2025-26,Turan Tovuz,Gabala,1,0
+2025-26,Turan Tovuz,Imishli,0,0
+2025-26,Turan Tovuz,Kapaz,3,0
+2025-26,Turan Tovuz,Karvan,1,0
+2025-26,Turan Tovuz,Neftchi,0,0
+2025-26,Turan Tovuz,Qarabag,1,2
+2025-26,Turan Tovuz,Sabah,1,3
+2025-26,Turan Tovuz,Shamakhi,2,1
+2025-26,Turan Tovuz,Sumgayit,2,1
+2025-26,Turan Tovuz,Zira,2,0
+2025-26,Zira,Araz,1,1
+2025-26,Zira,Gabala,1,0
+2025-26,Zira,Imishli,0,0
+2025-26,Zira,Kapaz,5,0
+2025-26,Zira,Karvan,1,0
+2025-26,Zira,Neftchi,2,2
+2025-26,Zira,Qarabag,1,1
+2025-26,Zira,Sabah,1,3
+2025-26,Zira,Shamakhi,2,1
+2025-26,Zira,Sumgayit,1,0
+2025-26,Zira,Turan Tovuz,0,0
