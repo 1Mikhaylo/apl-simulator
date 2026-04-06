@@ -1,250 +1,194 @@
-import re, requests
-import numpy as np
-import pandas as pd
 import streamlit as st
-from bs4 import BeautifulSoup
-from scipy.stats import poisson
-from itertools import permutations
+import pandas as pd
 
-# ── Page config ────────────────────────────────────────────
-st.set_page_config(
-    page_title="APL Simulator",
-    page_icon="⚽",
-    layout="wide",
-)
+st.set_page_config(page_title="APL Season Simulator", page_icon="🏆", layout="wide")
 
-# ── Styles ─────────────────────────────────────────────────
 st.markdown("""
 <style>
-    .main-title {
-        text-align: center;
-        font-size: 2.4rem;
-        font-weight: 800;
-        color: #1a5276;
-        letter-spacing: 2px;
-        margin-bottom: 0;
-    }
-    .sub-title {
-        text-align: center;
-        color: #555;
-        font-size: 1rem;
-        margin-bottom: 2rem;
-    }
-    .divider { border-top: 3px solid #1a5276; margin: 1rem auto; width: 80px; }
-    .info-box {
-        background: #f0f4f8;
-        border-radius: 10px;
-        padding: 1.2rem 2rem;
-        margin-bottom: 2rem;
-        text-align: center;
-    }
+[data-testid="stAppViewContainer"] { background-color: #f5f5f5; }
+[data-testid="stHeader"] { background-color: #f5f5f5; }
+[data-testid="stToolbar"] { display: none; }
+
+.hero {
+    background: linear-gradient(135deg, #c0001e 0%, #8b0000 100%);
+    border-radius: 16px;
+    padding: 48px 40px;
+    text-align: center;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 20px rgba(192,0,30,0.25);
+}
+.hero-title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+.hero-divider {
+    width: 50px; height: 3px;
+    background: rgba(255,255,255,0.5);
+    margin: 12px auto 18px auto;
+    border-radius: 2px;
+}
+.hero-desc { color: rgba(255,255,255,0.88); font-size: 1rem; line-height: 1.8; }
+.hero-desc b { color: white; }
+
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #8b0000;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+
+.how-card {
+    background: white;
+    border-radius: 14px;
+    padding: 36px 44px;
+    margin-top: 28px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+.how-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #8b0000;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+}
+.how-step { display: flex; align-items: flex-start; margin-bottom: 14px; gap: 14px; }
+.step-num {
+    background: #c0001e; color: white; border-radius: 50%;
+    min-width: 28px; height: 28px; display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 0.82rem; flex-shrink: 0;
+}
+.step-text { color: #333; font-size: 0.95rem; line-height: 1.5; padding-top: 3px; }
+.step-text b { color: #8b0000; }
+
+.stDownloadButton button {
+    background-color: #c0001e !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: 10px 24px !important;
+}
+.stDownloadButton button:hover {
+    background-color: #8b0000 !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
-# ── Header ─────────────────────────────────────────────────
-st.markdown('<p class="main-title">AZERBAIJAN PREMIER LEAGUE SIMULATOR</p>', unsafe_allow_html=True)
-st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
-st.markdown('<p class="sub-title">Data-driven forecasts for final positions · Simulates every remaining fixture <b>10,000 times</b></p>', unsafe_allow_html=True)
+# ── Hero ───────────────────────────────────────────────────
+st.markdown("""
+<div class="hero">
+    <div class="hero-title">AZERBAIJAN PREMIER LEAGUE SIMULATOR</div>
+    <div class="hero-divider"></div>
+    <div class="hero-desc">
+        Data-driven forecasts for final standings using a Bayesian Poisson model.<br>
+        Every remaining fixture is simulated <b>10,000 times</b> and aggregated into a position probability table.
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
-# ── Load model files ───────────────────────────────────────
+# ── Data ───────────────────────────────────────────────────
 @st.cache_data
-def load_model():
-    strengths = pd.read_csv("data/team_strengths.csv")
-    home_adv  = float(np.load("data/home_adv.npy"))
-    att = dict(zip(strengths["team"], strengths["attack"]))
-    dff = dict(zip(strengths["team"], strengths["defense"]))
-    return att, dff, home_adv
+def load_data():
+    df = pd.read_csv("data/simulation_results.csv")
+    return df.sort_values("exp_pos").reset_index(drop=True)
 
-att, dff, home_adv = load_model()
+df = load_data()
+n_teams = len(df)
 
-# ── Scrape current 2025-26 standings ──────────────────────
-@st.cache_data(ttl=3600)
-def get_standings():
-    HDR  = {"User-Agent": "Mozilla/5.0 (compatible; research bot)"}
-    url  = "https://en.wikipedia.org/wiki/2025%E2%80%9326_Azerbaijan_Premier_League"
-    resp = requests.get(url, headers=HDR, timeout=10)
-    soup = BeautifulSoup(resp.text, "html.parser")
+# ── Table ──────────────────────────────────────────────────
+st.markdown('<div class="section-title">Simulation Results</div>', unsafe_allow_html=True)
 
-    ABBR = {
-        "ARA":"Araz",    "GAB":"Gabala",      "IMI":"Imishli",
-        "KAP":"Kapaz",   "KRV":"Karvan",      "NEF":"Neftchi",
-        "QAR":"Qarabag", "SAB":"Sabah",       "SHA":"Shamakhi",
-        "SUM":"Sumgayit","TUR":"Turan Tovuz", "ZIR":"Zira",
-    }
-    TEAM_MAP = {
-        "Araz-Naxçıvan":"Araz", "Neftçi":"Neftchi", "Qarabağ":"Qarabag",
-        "Sumqayıt":"Sumgayit",  "Şamaxı":"Shamakhi","İmişli":"Imishli",
-        "Gabala":"Gabala",       "Kapaz":"Kapaz",    "Zira":"Zira",
-        "Sabah":"Sabah",         "Karvan":"Karvan",  "Turan Tovuz":"Turan Tovuz",
-    }
-    VALID = set(ABBR.values())
+def green_cell(val):
+    if val == 0 or pd.isna(val):
+        return '<td style="text-align:center;color:#ccc;font-size:0.85rem;padding:10px 8px;border-bottom:1px solid #f0f0f0;">—</td>'
+    intensity = min(val / 100, 1.0)
+    r = int(255 - intensity * 210)
+    g = int(200 - intensity * 100)
+    b = int(200 - intensity * 180)
+    # Red-tinted heatmap: low = light pink, high = deep red
+    bg = f"rgb({r},{g},{b})"
+    text = "white" if intensity > 0.4 else "#5a0010"
+    return f'<td style="text-align:center;background:{bg};color:{text};font-weight:600;padding:10px 8px;border-bottom:1px solid #f0f0f0;">{val:.1f}%</td>'
 
-    tbl   = soup.find_all("table")[6]
-    rows  = tbl.find_all("tr")
-    header = rows[0].find_all(["td","th"])
-    away_order = [ABBR.get(c.get_text(strip=True)) for c in header[1:]]
+# Build position columns — use pos_1..pos_12 if available, else p1/p2/p3/p12
+def get_pos_val(row, i):
+    col = f"pos_{i}"
+    if col in row.index:
+        return row[col]
+    mapping = {1: "p1", 2: "p2", 3: "p3", 12: "p12"}
+    if i in mapping and mapping[i] in row.index:
+        return row[mapping[i]]
+    return 0.0
 
-    records = []
-    for row in rows[1:]:
-        cells = row.find_all(["td","th"])
-        if not cells: continue
-        home = TEAM_MAP.get(cells[0].get_text(strip=True), cells[0].get_text(strip=True))
-        if home not in VALID: continue
-        for j, cell in enumerate(cells[1:]):
-            m = re.match(r"(\d+)[–\-](\d+)", cell.get_text(strip=True))
-            if not m or j >= len(away_order) or not away_order[j]: continue
-            away = away_order[j]
-            if home == away: continue
-            records.append({"home_team":home,"away_team":away,
-                             "home_goals":int(m.group(1)),"away_goals":int(m.group(2))})
+th = "style='padding:10px 8px;background:#1a1a2e;color:white;text-align:center;font-size:0.82rem;letter-spacing:0.5px;white-space:nowrap;'"
+th_l = "style='padding:10px 14px;background:#1a1a2e;color:white;text-align:left;font-size:0.82rem;letter-spacing:0.5px;'"
 
-    df = pd.DataFrame(records)
-    teams = sorted(df["home_team"].unique())
+pos_headers = "".join([f"<th {th}>{i}</th>" for i in range(1, n_teams+1)])
 
-    # Build standings table
-    table = {t: {"pts":0,"gf":0,"ga":0,"gp":0} for t in teams}
-    for _, r in df.iterrows():
-        h, a, hg, ag = r["home_team"], r["away_team"], r["home_goals"], r["away_goals"]
-        table[h]["gf"] += hg; table[h]["ga"] += ag; table[h]["gp"] += 1
-        table[a]["gf"] += ag; table[a]["ga"] += hg; table[a]["gp"] += 1
-        if hg > ag:   table[h]["pts"] += 3
-        elif ag > hg: table[a]["pts"] += 3
-        else:         table[h]["pts"] += 1; table[a]["pts"] += 1
+rows = ""
+for i, row in df.iterrows():
+    pos_cells = "".join([green_cell(get_pos_val(row, j)) for j in range(1, n_teams+1)])
+    champion_style = "background:#fff8f8;" if i == 0 else ""
+    rows += f"""<tr style="{champion_style}">
+        <td style="padding:10px 8px;text-align:center;font-weight:700;color:#8b0000;border-bottom:1px solid #f0f0f0;">{i+1}</td>
+        <td style="padding:10px 14px;text-align:left;font-weight:600;color:#111;border-bottom:1px solid #f0f0f0;">{row['team']}</td>
+        <td style="padding:10px 8px;text-align:center;color:#333;border-bottom:1px solid #f0f0f0;">{int(row['cur_pts'])}</td>
+        <td style="padding:10px 8px;text-align:center;color:#333;border-bottom:1px solid #f0f0f0;">{row['exp_pts']:.1f}</td>
+        {pos_cells}
+    </tr>"""
 
-    return df, table, teams
+html = f"""
+<div style="background:white;border-radius:12px;overflow-x:auto;box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+<table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+  <thead><tr>
+    <th {th}>POS</th>
+    <th {th_l}>TEAM</th>
+    <th {th}>PTS</th>
+    <th {th}>xPTS</th>
+    {pos_headers}
+  </tr></thead>
+  <tbody>{rows}</tbody>
+</table>
+</div>"""
 
-# ── Build remaining fixtures ───────────────────────────────
-def get_remaining(df_cur, teams):
-    played = {}
-    for _, r in df_cur.iterrows():
-        k = (r["home_team"], r["away_team"])
-        played[k] = played.get(k, 0) + 1
+st.markdown(html, unsafe_allow_html=True)
 
-    remaining, done = [], set()
-    for a, b in permutations(teams, 2):
-        if (b,a) in done: continue
-        done.add((a,b))
-        n_ab = played.get((a,b), 0)
-        n_ba = played.get((b,a), 0)
-        left = 3 - n_ab - n_ba
-        if left <= 0: continue
-        r_ab = max(0, min(left, 2 - n_ab))
-        r_ba = left - r_ab
-        for _ in range(r_ab): remaining.append({"home_team":a,"away_team":b})
-        for _ in range(r_ba): remaining.append({"home_team":b,"away_team":a})
-    return remaining
+# ── CSV Download ───────────────────────────────────────────
+st.markdown("<br>", unsafe_allow_html=True)
+csv = df.to_csv(index=False).encode("utf-8")
+st.download_button(
+    label="Download table as CSV",
+    data=csv,
+    file_name="apl_simulation_results.csv",
+    mime="text/csv"
+)
 
-# ── Monte Carlo ────────────────────────────────────────────
-def run_simulation(table, fixtures, teams, att, dff, home_adv, n=10_000):
-    n_teams = len(teams)
-    pos_counts = {t: np.zeros(n_teams, dtype=int) for t in teams}
-    pts_arr    = {t: np.zeros(n, dtype=float) for t in teams}
+# ── How It Works ───────────────────────────────────────────
+steps = [
+    ("Historical Data", "APL results from 2020–2025 used to build team strength priors via Bayesian MCMC."),
+    ("Current Season", "2025–26 standings used as the starting point for all simulations."),
+    ("Team Strengths", "Attack and defense ratings estimated per team using posterior distributions."),
+    ("Match Probabilities", "Home and away goal counts simulated using Poisson distributions."),
+    ("Monte Carlo", "All remaining fixtures simulated 10,000 times across the full posterior."),
+    ("Final Standings", "Each simulation produces a final table ranked by points, goal difference, and goals scored."),
+    ("Probability Table", "10,000 outcomes aggregated into a final position probability distribution."),
+]
 
-    for sim in range(n):
-        pts = {t: table[t]["pts"] for t in teams}
-        gf  = {t: table[t]["gf"]  for t in teams}
-        ga  = {t: table[t]["ga"]  for t in teams}
+steps_html = "".join([
+    f'<div class="how-step"><div class="step-num">{i+1}</div>'
+    f'<div class="step-text"><b>{t}:</b> {d}</div></div>'
+    for i, (t, d) in enumerate(steps)
+])
 
-        for fix in fixtures:
-            h, a = fix["home_team"], fix["away_team"]
-            if h not in att or a not in att: continue
-            lh = np.exp(home_adv + att[h] - dff[a])
-            la = np.exp(att[a]            - dff[h])
-            hg = poisson.rvs(lh)
-            ag = poisson.rvs(la)
-            gf[h] += hg; ga[h] += ag
-            gf[a] += ag; ga[a] += hg
-            if hg > ag:   pts[h] += 3
-            elif ag > hg: pts[a] += 3
-            else:         pts[h] += 1; pts[a] += 1
-
-        order = sorted(teams, key=lambda t: (pts[t], gf[t]-ga[t], gf[t]), reverse=True)
-        for pos, t in enumerate(order):
-            pos_counts[t][pos] += 1
-            pts_arr[t][sim] = pts[t]
-
-    return pos_counts, pts_arr
-
-# ── Color scale for heatmap ────────────────────────────────
-def pct_color(val):
-    if val == 0: return "background-color: #f8f9fa; color: #aaa;"
-    g = int(255 - val * 2.2)
-    g = max(100, min(255, g))
-    return f"background-color: rgba(40,{g},40,{min(val/100+0.1,1):.2f}); color: #000;"
-
-# ── Main UI ────────────────────────────────────────────────
-with st.spinner("Fetching live standings from Wikipedia..."):
-    try:
-        df_cur, table, teams = get_standings()
-        st.success(f"✅  Live data loaded · {len(df_cur)} matches played")
-    except Exception as e:
-        st.error(f"Could not fetch live data: {e}")
-        st.stop()
-
-fixtures  = get_remaining(df_cur, teams)
-n_played  = len(df_cur)
-n_remain  = len(fixtures)
-
-col1, col2, col3 = st.columns(3)
-col1.metric("Teams",            len(teams))
-col2.metric("Matches played",   n_played)
-col3.metric("Remaining",        n_remain)
-
-if st.button("▶  Run 10,000 Simulations", type="primary", use_container_width=True):
-    with st.spinner("Simulating season... (~15 sec)"):
-        pos_counts, pts_arr = run_simulation(table, fixtures, teams, att, dff, home_adv)
-
-    # Build results dataframe
-    rows = []
-    n_teams = len(teams)
-    cur_order = sorted(teams, key=lambda t: (table[t]["pts"], table[t]["gf"]-table[t]["ga"]), reverse=True)
-
-    for t in cur_order:
-        p   = pos_counts[t] / 10_000 * 100
-        exp = float(pts_arr[t].mean())
-        gp  = table[t]["gp"]
-        rows.append({
-            "Team": t,
-            "GP":   gp,
-            "Pts":  table[t]["pts"],
-            "ExpPts": round(exp, 1),
-            **{str(i+1): round(p[i], 1) for i in range(n_teams)}
-        })
-
-    df_res = pd.DataFrame(rows).reset_index(drop=True)
-    df_res.index = df_res.index + 1
-    df_res.index.name = "POS"
-
-    st.markdown("---")
-    st.markdown(f"### 🇦🇿 Azerbaijan Premier League 2025-26 — Simulation Results")
-
-    pos_cols = [str(i+1) for i in range(n_teams)]
-
-    def style_row(row):
-        return [pct_color(v) if c in pos_cols else "" for c, v in zip(row.index, row)]
-
-    styled = (
-        df_res.style
-        .apply(style_row, axis=1)
-        .format({c: "{:.1f}%" for c in pos_cols})
-        .format({"ExpPts": "{:.1f}"})
-    )
-    st.dataframe(styled, use_container_width=True, height=480)
-
-    # CSV download
-    csv = df_res.to_csv()
-    st.download_button("⬇  Download table as CSV", csv, "apl_simulation.csv", "text/csv")
-
-    # How it works
-    st.markdown("---")
-    with st.expander("📌 How This Simulation Works"):
-        st.markdown("""
-1. **Historical Data** – 5 seasons of APL results (2020-21 → 2024-25) scraped from Wikipedia.
-2. **Bayesian Model** – Team attack & defense strengths estimated via PyMC (Poisson / ZeroSumNormal priors).
-3. **Live Standings** – Current 2025-26 standings fetched live from Wikipedia.
-4. **Remaining Fixtures** – Inferred from the 3-game-per-pair schedule format.
-5. **Monte Carlo** – 10,000 full season simulations using Poisson-distributed goal sampling.
-6. **Final Positions** – Aggregated into probability distributions per team per position.
-        """)
-else:
-    st.info("👆 Press the button above to run the simulation.") 
+st.markdown(f"""
+<div class="how-card">
+  <div class="how-title">How This Simulation Works</div>
+  {steps_html}
+</div>
+""", unsafe_allow_html=True)
